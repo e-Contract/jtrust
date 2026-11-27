@@ -150,12 +150,12 @@
 			</dependency>
 			<dependency>
 				<groupId>org.bouncycastle</groupId>
-				<artifactId>bcprov-jdk15on</artifactId>
+				<artifactId>bcprov-jdk18on</artifactId>
 				<version>${bouncycastle.version}</version>
 			</dependency>
 			<dependency>
 				<groupId>org.bouncycastle</groupId>
-				<artifactId>bcpkix-jdk15on</artifactId>
+				<artifactId>bcpkix-jdk18on</artifactId>
 				<version>${bouncycastle.version}</version>
 			</dependency>
 			<dependency>
@@ -237,11 +237,7 @@
 	<properties>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<slf4j.version>2.0.20</slf4j.version>
-		<!--
-                Also test 1.60,1.61,1.62,1.63,1.64,1.65,1.66,1.67,1.68,1.69 before releasing.
-                1.71,1.72,1.73 requires renaming the BouncyCastle artifacts to -jdk18on
-                -->
-		<bouncycastle.version>1.70</bouncycastle.version>
+		<bouncycastle.version>1.87</bouncycastle.version>
 		<jetty.version>9.4.58.v20250814</jetty.version>
 	</properties>
 	<profiles>
