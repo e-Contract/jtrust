@@ -1,7 +1,7 @@
 /*
  * Java Trust Project.
  * Copyright (C) 2009 FedICT.
- * Copyright (C) 2021-2023 e-Contract.be BV.
+ * Copyright (C) 2021-2026 e-Contract.be BV.
  *
  * This is free software; you can redistribute it and/or modify it
  * under the terms of the GNU Lesser General Public License version
@@ -25,6 +25,7 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.net.URI;
 import java.security.KeyPair;
+import java.security.SecureRandom;
 import java.security.Security;
 import java.security.cert.X509Certificate;
 import java.util.Date;
@@ -190,6 +191,29 @@ public class OnlineOcspRepositoryTest {
 
 		// verify
 		assertNotNull(resultOcspResp);
+	}
+
+	@Test
+	public void testInvalidOcspResponseNonce() throws Exception {
+		// setup
+		OcspResponderTestServlet.setResponseStatus(HttpServletResponse.SC_OK);
+		OcspResponderTestServlet.setContentType("application/ocsp-response");
+
+		byte[] nonce = new byte[20];
+		SecureRandom secureRandom = new SecureRandom();
+		secureRandom.nextBytes(nonce);
+
+		OCSPResp ocspResp = new PKIBuilder.OCSPBuilder(this.rootKeyPair.getPrivate(), this.rootCertificate,
+				this.certificate, this.rootCertificate).withNonce(nonce).build();
+
+		OcspResponderTestServlet.setOcspData(ocspResp.getEncoded());
+
+		// operate
+		OCSPResp resultOcspResp = this.testedInstance.findOcspResponse(this.ocspUri, this.certificate,
+				this.rootCertificate, new Date());
+
+		// verify
+		assertNull(resultOcspResp);
 	}
 
 	public static class OcspResponderTestServlet extends HttpServlet {

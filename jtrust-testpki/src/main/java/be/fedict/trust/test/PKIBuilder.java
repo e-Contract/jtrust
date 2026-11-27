@@ -1,6 +1,6 @@
 /*
  * Java Trust Project.
- * Copyright (C) 2023 e-Contract.be BV.
+ * Copyright (C) 2023-2026 e-Contract.be BV.
  *
  * This is free software; you can redistribute it and/or modify it
  * under the terms of the GNU Lesser General Public License version
@@ -46,6 +46,7 @@ import org.bouncycastle.asn1.ASN1EncodableVector;
 import org.bouncycastle.asn1.ASN1ObjectIdentifier;
 import org.bouncycastle.asn1.DERIA5String;
 import org.bouncycastle.asn1.DERNull;
+import org.bouncycastle.asn1.DEROctetString;
 import org.bouncycastle.asn1.DERSequence;
 import org.bouncycastle.asn1.ocsp.OCSPObjectIdentifiers;
 import org.bouncycastle.asn1.x500.X500Name;
@@ -59,6 +60,7 @@ import org.bouncycastle.asn1.x509.DistributionPoint;
 import org.bouncycastle.asn1.x509.DistributionPointName;
 import org.bouncycastle.asn1.x509.ExtendedKeyUsage;
 import org.bouncycastle.asn1.x509.Extension;
+import org.bouncycastle.asn1.x509.Extensions;
 import org.bouncycastle.asn1.x509.GeneralName;
 import org.bouncycastle.asn1.x509.GeneralNames;
 import org.bouncycastle.asn1.x509.KeyPurposeId;
@@ -614,6 +616,8 @@ public class PKIBuilder {
 
 		private List<X509Certificate> ocspResponderCertificateChain = null;
 
+		private byte[] nonce;
+
 		/**
 		 * 
 		 * @param ocspResponderPrivateKey  the OCSP responder private key.
@@ -659,6 +663,11 @@ public class PKIBuilder {
 			return this;
 		}
 
+		public OCSPBuilder withNonce(byte[] nonce) {
+			this.nonce = nonce;
+			return this;
+		}
+
 		public OCSPResp build() throws Exception {
 			// request
 			DigestCalculatorProvider digCalcProv = new JcaDigestCalculatorProviderBuilder()
@@ -674,6 +683,12 @@ public class PKIBuilder {
 				certificateStatus = new RevokedStatus(new Date(), CRLReason.unspecified);
 			} else {
 				certificateStatus = CertificateStatus.GOOD;
+			}
+			if (null != this.nonce) {
+				DEROctetString encodedNonceValue = new DEROctetString(new DEROctetString(this.nonce).getEncoded());
+				Extension extension = new Extension(OCSPObjectIdentifiers.id_pkix_ocsp_nonce, false, encodedNonceValue);
+				Extensions extensions = new Extensions(extension);
+				basicOCSPRespBuilder.setResponseExtensions(extensions);
 			}
 			basicOCSPRespBuilder.addResponse(certId, certificateStatus);
 

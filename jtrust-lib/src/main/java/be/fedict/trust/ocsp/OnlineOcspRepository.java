@@ -1,7 +1,7 @@
 /*
  * Java Trust Project.
  * Copyright (C) 2009 FedICT.
- * Copyright (C) 2014-2023 e-Contract.be BV.
+ * Copyright (C) 2014-2026 e-Contract.be BV.
  *
  * This is free software; you can redistribute it and/or modify it
  * under the terms of the GNU Lesser General Public License version
@@ -223,7 +223,7 @@ public class OnlineOcspRepository implements OcspRepository {
 					return ocspResp;
 				}
 
-				ASN1OctetString nonceExtensionValue = extension.getExtnValue();
+				ASN1OctetString nonceExtensionValue = nonceExtension.getExtnValue();
 				ASN1Primitive nonceValue = ASN1Primitive.fromByteArray(nonceExtensionValue.getOctets());
 				byte[] responseNonce = ((DEROctetString) nonceValue).getOctets();
 				if (!Arrays.areEqual(nonce, responseNonce)) {
