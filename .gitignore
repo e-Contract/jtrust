@@ -3,3 +3,5 @@ target/
 .settings/
 .classpath
 nb-configuration.xml
+.agents
+skills-lock.json

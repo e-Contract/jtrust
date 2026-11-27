@@ -27,8 +27,8 @@ https://www.e-contract.be/sites/jtrust/jtrust-lib/
 ## Requirements
 
 The following is required for compiling the jTrust software:
-* Oracle Java 1.8.0_333
-* Apache Maven 3.8.6
+* Oracle Java 1.8.0_513
+* Apache Maven 3.10.2
 
 
 ## Build
