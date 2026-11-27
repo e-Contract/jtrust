@@ -213,12 +213,12 @@
 		<downloadUrl>https://github.com/e-Contract/jtrust/releases</downloadUrl>
 		<repository>
 			<id>e-contract-deploy</id>
-			<url>sftp://192.168.100.1/maven2</url>
+			<url>scp://192.168.100.1/maven2</url>
 			<uniqueVersion>false</uniqueVersion>
 		</repository>
 		<site>
 			<id>e-contract-site</id>
-			<url>sftp://192.168.100.1/sites/jtrust/</url>
+			<url>scp://192.168.100.1/sites/jtrust/</url>
 		</site>
 	</distributionManagement>
 	<issueManagement>
