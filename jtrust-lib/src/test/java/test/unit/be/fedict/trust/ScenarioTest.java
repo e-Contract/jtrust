@@ -1,6 +1,6 @@
 /*
  * Java Trust Project.
- * Copyright (C) 2018-2023 e-Contract.be BV.
+ * Copyright (C) 2018-2026 e-Contract.be BV.
  *
  * This is free software; you can redistribute it and/or modify it
  * under the terms of the GNU Lesser General Public License version
@@ -20,18 +20,44 @@ package test.unit.be.fedict.trust;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.math.BigInteger;
+import java.net.HttpURLConnection;
 import java.security.KeyPair;
+import java.security.MessageDigest;
+import java.security.SecureRandom;
 import java.security.Security;
 import java.security.cert.X509Certificate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.Date;
+import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
 
+import org.apache.hc.client5.http.classic.methods.HttpPost;
+import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
+import org.apache.hc.client5.http.impl.classic.CloseableHttpResponse;
+import org.apache.hc.client5.http.impl.classic.HttpClientBuilder;
+import org.apache.hc.client5.http.protocol.HttpClientContext;
+import org.apache.hc.core5.http.ContentType;
+import org.apache.hc.core5.http.HttpEntity;
+import org.apache.hc.core5.http.io.entity.ByteArrayEntity;
+import org.apache.hc.core5.http.message.StatusLine;
+import org.bouncycastle.asn1.cmp.PKIStatus;
+import org.bouncycastle.asn1.nist.NISTObjectIdentifiers;
+import org.bouncycastle.cert.X509CertificateHolder;
+import org.bouncycastle.cms.SignerId;
+import org.bouncycastle.cms.SignerInformationVerifier;
+import org.bouncycastle.cms.jcajce.JcaSimpleSignerInfoVerifierBuilder;
 import org.bouncycastle.jce.provider.BouncyCastleProvider;
+import org.bouncycastle.tsp.TimeStampRequest;
+import org.bouncycastle.tsp.TimeStampRequestGenerator;
+import org.bouncycastle.tsp.TimeStampResponse;
+import org.bouncycastle.tsp.TimeStampToken;
+import org.bouncycastle.util.Store;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -153,6 +179,70 @@ public class ScenarioTest {
 			trustValidator.isTrusted(Collections.singletonList(rootCert));
 
 			assertEquals("EC", timeStampAuthority.getCertificate().getPublicKey().getAlgorithm());
+		}
+	}
+
+	@Test
+	public void testTimeStampAuthority() throws Exception {
+		try (World world = new World()) {
+			CertificationAuthority certificationAuthority = new CertificationAuthority(world, "CN=Root CA");
+			certificationAuthority.setSignatureAlgorithm("SHA256withECDSA");
+			TimeStampAuthority timeStampAuthority = new TimeStampAuthority(world, certificationAuthority);
+			timeStampAuthority.setKeyAlgorithm("EC");
+			world.start();
+
+			byte[] data = "hello world".getBytes();
+			MessageDigest messageDigest = MessageDigest.getInstance("SHA-256");
+			byte[] digest = messageDigest.digest(data);
+
+			BigInteger nonce = new BigInteger(128, new SecureRandom());
+			TimeStampRequestGenerator requestGenerator = new TimeStampRequestGenerator();
+			requestGenerator.setCertReq(true);
+			TimeStampRequest request = requestGenerator.generate(NISTObjectIdentifiers.id_sha256, digest, nonce);
+			byte[] encodedRequest = request.getEncoded();
+
+			HttpClientBuilder httpClientBuilder = HttpClientBuilder.create();
+
+			TimeStampResponse timeStampResponse;
+			try (CloseableHttpClient httpClient = httpClientBuilder.build()) {
+				HttpPost postMethod = new HttpPost(timeStampAuthority.getUrl());
+				ContentType contentType = ContentType.create("application/timestamp-query");
+				HttpEntity requestEntity = new ByteArrayEntity(encodedRequest, contentType);
+				postMethod.setEntity(requestEntity);
+
+				HttpClientContext httpClientContext = HttpClientContext.create();
+
+				// operate
+				try (CloseableHttpResponse httpResponse = httpClient.execute(postMethod, httpClientContext)) {
+					StatusLine statusLine = new StatusLine(httpResponse);
+					int statusCode = statusLine.getStatusCode();
+					assertEquals(HttpURLConnection.HTTP_OK, statusCode);
+					HttpEntity httpEntity = httpResponse.getEntity();
+					timeStampResponse = new TimeStampResponse(httpEntity.getContent());
+				}
+			}
+
+			timeStampResponse.validate(request);
+
+			int tspStatus = timeStampResponse.getStatus();
+			assertEquals(PKIStatus.GRANTED, tspStatus);
+
+			TimeStampToken timeStampToken = timeStampResponse.getTimeStampToken();
+			SignerId signerId = timeStampToken.getSID();
+			Store certificatesStore = timeStampToken.getCertificates();
+			Collection<X509CertificateHolder> signerCollection = certificatesStore.getMatches(signerId);
+
+			Iterator<X509CertificateHolder> signerCollectionIterator = signerCollection.iterator();
+			X509CertificateHolder signerCertificateHolder = signerCollectionIterator.next();
+
+			SignerInformationVerifier signedInformationVerifier = new JcaSimpleSignerInfoVerifierBuilder()
+					.build(signerCertificateHolder);
+			timeStampToken.validate(signedInformationVerifier);
+
+			LOGGER.debug("TSA subject: {}", signerCertificateHolder.getSubject());
+			LOGGER.debug("TSA issuer: {}", signerCertificateHolder.getIssuer());
+			LOGGER.debug("TSA serial number: {}", signerCertificateHolder.getSerialNumber());
+			LOGGER.debug("timestamp time: {}", timeStampToken.getTimeStampInfo().getGenTime());
 		}
 	}
 
