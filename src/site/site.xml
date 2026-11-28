@@ -12,6 +12,7 @@
 		<menu name="Overview">
 			<item name="Introduction" href="index.html" />
 		</menu>
+                <menu ref="reports" />
 	</body>
 	<skin>
 		<groupId>org.apache.maven.skins</groupId>
