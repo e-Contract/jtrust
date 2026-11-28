@@ -1,6 +1,6 @@
 /*
  * Java Trust Project.
- * Copyright (C) 2018-2021 e-Contract.be BV.
+ * Copyright (C) 2018-2026 e-Contract.be BV.
  *
  * This is free software; you can redistribute it and/or modify it
  * under the terms of the GNU Lesser General Public License version
@@ -25,6 +25,7 @@ import java.security.KeyPair;
 import java.security.cert.X509Certificate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.util.Base64;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.LinkedList;
@@ -91,6 +92,10 @@ public class TimeStampAuthority implements EndpointProvider, FailableEndpoint {
 
 	private FailBehavior failBehavior;
 
+	private String username;
+
+	private String password;
+
 	private final static Map<String, TimeStampAuthority> timeStampAuthorities;
 
 	static {
@@ -124,6 +129,11 @@ public class TimeStampAuthority implements EndpointProvider, FailableEndpoint {
 	 */
 	public void setKeyAlgorithm(String keyAlgorithm) {
 		this.keyAlgorithm = keyAlgorithm;
+	}
+
+	public void setAuthentication(String username, String password) {
+		this.username = username;
+		this.password = password;
 	}
 
 	@Override
@@ -216,6 +226,30 @@ public class TimeStampAuthority implements EndpointProvider, FailableEndpoint {
 
 		private void _doPost(HttpServletRequest request, HttpServletResponse response) throws Exception {
 			TimeStampAuthority timeStampAuthority = getTimeStampAuthority();
+
+			if (null != timeStampAuthority.username) {
+				String authorizationHeader = request.getHeader("Authorization");
+				if (null == authorizationHeader) {
+					response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+					response.addHeader("WWW-Authenticate", "Basic");
+					return;
+				}
+				String encodedUsernamePassword = authorizationHeader.substring("Basic ".length());
+				String usernamePassword = new String(Base64.getDecoder().decode(encodedUsernamePassword));
+				LOGGER.debug("username:password = {}", usernamePassword);
+				String actualUsername = usernamePassword.substring(0, usernamePassword.indexOf(":"));
+				String actualPassword = usernamePassword.substring(usernamePassword.indexOf(":") + 1);
+				LOGGER.debug("actual username: {}", actualUsername);
+				LOGGER.debug("actual password: {}", actualPassword);
+				if (!timeStampAuthority.username.equals(actualUsername)) {
+					response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+					return;
+				}
+				if (!timeStampAuthority.password.equals(actualPassword)) {
+					response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+					return;
+				}
+			}
 
 			byte[] reqData = IOUtils.toByteArray(request.getInputStream());
 			TimeStampRequest timeStampRequest = new TimeStampRequest(reqData);

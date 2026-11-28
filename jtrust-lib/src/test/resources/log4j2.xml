@@ -16,6 +16,9 @@
 		<Logger name="be.fedict.trust" level="DEBUG" additivity="false">
 			<AppenderRef ref="Console" />
 		</Logger>
+                <Logger name="org.apache.hc" level="DEBUG" additivity="false">
+			<AppenderRef ref="Console" />
+		</Logger>
 		<Root level="WARN">
 			<AppenderRef ref="Console" />
 		</Root>

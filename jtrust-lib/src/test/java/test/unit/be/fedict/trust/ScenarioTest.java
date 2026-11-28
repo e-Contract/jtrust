@@ -37,7 +37,10 @@ import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
 
+import org.apache.hc.client5.http.auth.AuthScope;
+import org.apache.hc.client5.http.auth.UsernamePasswordCredentials;
 import org.apache.hc.client5.http.classic.methods.HttpPost;
+import org.apache.hc.client5.http.impl.auth.BasicCredentialsProvider;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpResponse;
 import org.apache.hc.client5.http.impl.classic.HttpClientBuilder;
@@ -211,6 +214,78 @@ public class ScenarioTest {
 				postMethod.setEntity(requestEntity);
 
 				HttpClientContext httpClientContext = HttpClientContext.create();
+
+				// operate
+				try (CloseableHttpResponse httpResponse = httpClient.execute(postMethod, httpClientContext)) {
+					StatusLine statusLine = new StatusLine(httpResponse);
+					int statusCode = statusLine.getStatusCode();
+					assertEquals(HttpURLConnection.HTTP_OK, statusCode);
+					HttpEntity httpEntity = httpResponse.getEntity();
+					timeStampResponse = new TimeStampResponse(httpEntity.getContent());
+				}
+			}
+
+			timeStampResponse.validate(request);
+
+			int tspStatus = timeStampResponse.getStatus();
+			assertEquals(PKIStatus.GRANTED, tspStatus);
+
+			TimeStampToken timeStampToken = timeStampResponse.getTimeStampToken();
+			SignerId signerId = timeStampToken.getSID();
+			Store certificatesStore = timeStampToken.getCertificates();
+			Collection<X509CertificateHolder> signerCollection = certificatesStore.getMatches(signerId);
+
+			Iterator<X509CertificateHolder> signerCollectionIterator = signerCollection.iterator();
+			X509CertificateHolder signerCertificateHolder = signerCollectionIterator.next();
+
+			SignerInformationVerifier signedInformationVerifier = new JcaSimpleSignerInfoVerifierBuilder()
+					.build(signerCertificateHolder);
+			timeStampToken.validate(signedInformationVerifier);
+
+			LOGGER.debug("TSA subject: {}", signerCertificateHolder.getSubject());
+			LOGGER.debug("TSA issuer: {}", signerCertificateHolder.getIssuer());
+			LOGGER.debug("TSA serial number: {}", signerCertificateHolder.getSerialNumber());
+			LOGGER.debug("timestamp time: {}", timeStampToken.getTimeStampInfo().getGenTime());
+		}
+	}
+
+	@Test
+	public void testTimeStampAuthorityAuthentication() throws Exception {
+		try (World world = new World()) {
+			CertificationAuthority certificationAuthority = new CertificationAuthority(world, "CN=Root CA");
+			certificationAuthority.setSignatureAlgorithm("SHA256withECDSA");
+			TimeStampAuthority timeStampAuthority = new TimeStampAuthority(world, certificationAuthority);
+			timeStampAuthority.setKeyAlgorithm("EC");
+			timeStampAuthority.setAuthentication("username", "password");
+			world.start();
+			LOGGER.debug("TSA url: {}", timeStampAuthority.getUrl());
+
+			byte[] data = "hello world".getBytes();
+			MessageDigest messageDigest = MessageDigest.getInstance("SHA-256");
+			byte[] digest = messageDigest.digest(data);
+
+			BigInteger nonce = new BigInteger(128, new SecureRandom());
+			TimeStampRequestGenerator requestGenerator = new TimeStampRequestGenerator();
+			requestGenerator.setCertReq(true);
+			TimeStampRequest request = requestGenerator.generate(NISTObjectIdentifiers.id_sha256, digest, nonce);
+			byte[] encodedRequest = request.getEncoded();
+
+			HttpClientBuilder httpClientBuilder = HttpClientBuilder.create();
+
+			TimeStampResponse timeStampResponse;
+			try (CloseableHttpClient httpClient = httpClientBuilder.build()) {
+				HttpPost postMethod = new HttpPost(timeStampAuthority.getUrl());
+				ContentType contentType = ContentType.create("application/timestamp-query");
+				HttpEntity requestEntity = new ByteArrayEntity(encodedRequest, contentType);
+				postMethod.setEntity(requestEntity);
+
+				HttpClientContext httpClientContext = HttpClientContext.create();
+
+				UsernamePasswordCredentials credentials = new UsernamePasswordCredentials("username",
+						"password".toCharArray());
+				BasicCredentialsProvider credentialsProvider = new BasicCredentialsProvider();
+				credentialsProvider.setCredentials(new AuthScope(null, -1), credentials);
+				httpClientContext.setCredentialsProvider(credentialsProvider);
 
 				// operate
 				try (CloseableHttpResponse httpResponse = httpClient.execute(postMethod, httpClientContext)) {
