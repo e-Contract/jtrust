@@ -1,6 +1,6 @@
 /*
  * Java Trust Project.
- * Copyright (C) 2018-2023 e-Contract.be BV.
+ * Copyright (C) 2018-2026 e-Contract.be BV.
  *
  * This is free software; you can redistribute it and/or modify it
  * under the terms of the GNU Lesser General Public License version
@@ -147,9 +147,9 @@ public class OCSPRevocationService implements RevocationService, FailableEndpoin
 		if (this.withOcspResponderCertificate) {
 			KeyPair ocspResponderKeyPair;
 			if (this.certificationAuthority.getSignatureAlgorithm().contains("RSA")) {
-				ocspResponderKeyPair = PKITestUtils.generateKeyPair();
+				ocspResponderKeyPair = new PKIBuilder.KeyPairBuilder().build();
 			} else {
-				ocspResponderKeyPair = PKITestUtils.generateKeyPair("EC");
+				ocspResponderKeyPair = new PKIBuilder.KeyPairBuilder().withKeyAlgorithm("EC").build();
 			}
 
 			this.ocspResponderPublicKey = ocspResponderKeyPair.getPublic();

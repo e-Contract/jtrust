@@ -1,7 +1,7 @@
 /*
  * Java Trust Project.
  * Copyright (C) 2009 FedICT.
- * Copyright (C) 2020-2023 e-Contract.be BV.
+ * Copyright (C) 2020-2026 e-Contract.be BV.
  *
  * This is free software; you can redistribute it and/or modify it
  * under the terms of the GNU Lesser General Public License version
@@ -33,7 +33,6 @@ import be.fedict.trust.constraints.KeyUsageCertificateConstraint;
 import be.fedict.trust.linker.TrustLinkerResultException;
 import be.fedict.trust.linker.TrustLinkerResultReason;
 import be.fedict.trust.test.PKIBuilder;
-import be.fedict.trust.test.PKITestUtils;
 
 public class KeyUsageCertificateConstraintTest {
 
@@ -50,8 +49,8 @@ public class KeyUsageCertificateConstraintTest {
 		KeyPair keyPair = new PKIBuilder.KeyPairBuilder().build();
 		LocalDateTime notBefore = LocalDateTime.now();
 		LocalDateTime notAfter = notBefore.plusMonths(1);
-		X509Certificate certificate = PKITestUtils.generateSelfSignedCertificate(keyPair, "CN=Test", notBefore,
-				notAfter);
+		X509Certificate certificate = new PKIBuilder.CertificateBuilder(keyPair).withNotBefore(notBefore)
+				.withNotAfter(notAfter).withSubjectName("CN=Test").build();
 
 		// operate
 		TrustLinkerResultException result = Assertions.assertThrows(TrustLinkerResultException.class, () -> {
@@ -66,8 +65,8 @@ public class KeyUsageCertificateConstraintTest {
 		KeyPair keyPair = new PKIBuilder.KeyPairBuilder().build();
 		LocalDateTime notBefore = LocalDateTime.now();
 		LocalDateTime notAfter = notBefore.plusMonths(1);
-		X509Certificate certificate = PKITestUtils.generateSelfSignedCertificate(keyPair, "CN=Test", notBefore,
-				notAfter);
+		X509Certificate certificate = new PKIBuilder.CertificateBuilder(keyPair).withNotBefore(notBefore)
+				.withNotAfter(notAfter).withSubjectName("CN=Test").build();
 
 		this.testedInstance.setNonRepudiationFilter(false);
 
@@ -84,8 +83,8 @@ public class KeyUsageCertificateConstraintTest {
 		KeyPair keyPair = new PKIBuilder.KeyPairBuilder().build();
 		LocalDateTime notBefore = LocalDateTime.now();
 		LocalDateTime notAfter = notBefore.plusMonths(1);
-		X509Certificate certificate = PKITestUtils.generateSelfSignedCertificate(keyPair, "CN=Test", notBefore,
-				notAfter);
+		X509Certificate certificate = new PKIBuilder.CertificateBuilder(keyPair).withNotBefore(notBefore)
+				.withNotAfter(notAfter).withSubjectName("CN=Test").build();
 
 		this.testedInstance.setNonRepudiationFilter(true);
 
@@ -102,9 +101,8 @@ public class KeyUsageCertificateConstraintTest {
 		KeyPair keyPair = new PKIBuilder.KeyPairBuilder().build();
 		LocalDateTime notBefore = LocalDateTime.now();
 		LocalDateTime notAfter = notBefore.plusMonths(1);
-		KeyUsage keyUsage = new KeyUsage(KeyUsage.digitalSignature);
-		X509Certificate certificate = PKITestUtils.generateSelfSignedCertificate(keyPair, "CN=Test", notBefore,
-				notAfter, true, 0, null, keyUsage);
+		X509Certificate certificate = new PKIBuilder.CertificateBuilder(keyPair).withNotBefore(notBefore)
+				.withNotAfter(notAfter).withSubjectName("CN=Test").withKeyUsage(KeyUsage.digitalSignature).build();
 
 		this.testedInstance.setDigitalSignatureFilter(true);
 
@@ -118,9 +116,8 @@ public class KeyUsageCertificateConstraintTest {
 		KeyPair keyPair = new PKIBuilder.KeyPairBuilder().build();
 		LocalDateTime notBefore = LocalDateTime.now();
 		LocalDateTime notAfter = notBefore.plusMonths(1);
-		KeyUsage keyUsage = new KeyUsage(KeyUsage.digitalSignature);
-		X509Certificate certificate = PKITestUtils.generateSelfSignedCertificate(keyPair, "CN=Test", notBefore,
-				notAfter, true, 0, null, keyUsage);
+		X509Certificate certificate = new PKIBuilder.CertificateBuilder(keyPair).withNotBefore(notBefore)
+				.withNotAfter(notAfter).withSubjectName("CN=Test").withKeyUsage(KeyUsage.digitalSignature).build();
 
 		this.testedInstance.setDigitalSignatureFilter(true);
 		this.testedInstance.setNonRepudiationFilter(false);
@@ -135,9 +132,8 @@ public class KeyUsageCertificateConstraintTest {
 		KeyPair keyPair = new PKIBuilder.KeyPairBuilder().build();
 		LocalDateTime notBefore = LocalDateTime.now();
 		LocalDateTime notAfter = notBefore.plusMonths(1);
-		KeyUsage keyUsage = new KeyUsage(KeyUsage.keyEncipherment);
-		X509Certificate certificate = PKITestUtils.generateSelfSignedCertificate(keyPair, "CN=Test", notBefore,
-				notAfter, true, 0, null, keyUsage);
+		X509Certificate certificate = new PKIBuilder.CertificateBuilder(keyPair).withNotBefore(notBefore)
+				.withNotAfter(notAfter).withSubjectName("CN=Test").withKeyUsage(KeyUsage.keyEncipherment).build();
 
 		this.testedInstance.setKeyEnciphermentFilter(false);
 
@@ -154,9 +150,8 @@ public class KeyUsageCertificateConstraintTest {
 		KeyPair keyPair = new PKIBuilder.KeyPairBuilder().build();
 		LocalDateTime notBefore = LocalDateTime.now();
 		LocalDateTime notAfter = notBefore.plusMonths(1);
-		KeyUsage keyUsage = new KeyUsage(KeyUsage.dataEncipherment);
-		X509Certificate certificate = PKITestUtils.generateSelfSignedCertificate(keyPair, "CN=Test", notBefore,
-				notAfter, true, 0, null, keyUsage);
+		X509Certificate certificate = new PKIBuilder.CertificateBuilder(keyPair).withNotBefore(notBefore)
+				.withNotAfter(notAfter).withSubjectName("CN=Test").withKeyUsage(KeyUsage.dataEncipherment).build();
 
 		this.testedInstance.setDataEnciphermentFilter(false);
 
@@ -173,9 +168,8 @@ public class KeyUsageCertificateConstraintTest {
 		KeyPair keyPair = new PKIBuilder.KeyPairBuilder().build();
 		LocalDateTime notBefore = LocalDateTime.now();
 		LocalDateTime notAfter = notBefore.plusMonths(1);
-		KeyUsage keyUsage = new KeyUsage(KeyUsage.keyAgreement);
-		X509Certificate certificate = PKITestUtils.generateSelfSignedCertificate(keyPair, "CN=Test", notBefore,
-				notAfter, true, 0, null, keyUsage);
+		X509Certificate certificate = new PKIBuilder.CertificateBuilder(keyPair).withNotBefore(notBefore)
+				.withNotAfter(notAfter).withSubjectName("CN=Test").withKeyUsage(KeyUsage.keyAgreement).build();
 
 		this.testedInstance.setKeyAgreementFilter(false);
 
@@ -192,9 +186,8 @@ public class KeyUsageCertificateConstraintTest {
 		KeyPair keyPair = new PKIBuilder.KeyPairBuilder().build();
 		LocalDateTime notBefore = LocalDateTime.now();
 		LocalDateTime notAfter = notBefore.plusMonths(1);
-		KeyUsage keyUsage = new KeyUsage(KeyUsage.keyCertSign);
-		X509Certificate certificate = PKITestUtils.generateSelfSignedCertificate(keyPair, "CN=Test", notBefore,
-				notAfter, true, 0, null, keyUsage);
+		X509Certificate certificate = new PKIBuilder.CertificateBuilder(keyPair).withNotBefore(notBefore)
+				.withNotAfter(notAfter).withSubjectName("CN=Test").withKeyUsage(KeyUsage.keyCertSign).build();
 
 		this.testedInstance.setKeyCertificateSigningFilter(false);
 
@@ -211,9 +204,8 @@ public class KeyUsageCertificateConstraintTest {
 		KeyPair keyPair = new PKIBuilder.KeyPairBuilder().build();
 		LocalDateTime notBefore = LocalDateTime.now();
 		LocalDateTime notAfter = notBefore.plusMonths(1);
-		KeyUsage keyUsage = new KeyUsage(KeyUsage.cRLSign);
-		X509Certificate certificate = PKITestUtils.generateSelfSignedCertificate(keyPair, "CN=Test", notBefore,
-				notAfter, true, 0, null, keyUsage);
+		X509Certificate certificate = new PKIBuilder.CertificateBuilder(keyPair).withNotBefore(notBefore)
+				.withNotAfter(notAfter).withSubjectName("CN=Test").withKeyUsage(KeyUsage.cRLSign).build();
 
 		this.testedInstance.setCRLSigningFilter(false);
 
@@ -230,9 +222,8 @@ public class KeyUsageCertificateConstraintTest {
 		KeyPair keyPair = new PKIBuilder.KeyPairBuilder().build();
 		LocalDateTime notBefore = LocalDateTime.now();
 		LocalDateTime notAfter = notBefore.plusMonths(1);
-		KeyUsage keyUsage = new KeyUsage(KeyUsage.encipherOnly);
-		X509Certificate certificate = PKITestUtils.generateSelfSignedCertificate(keyPair, "CN=Test", notBefore,
-				notAfter, true, 0, null, keyUsage);
+		X509Certificate certificate = new PKIBuilder.CertificateBuilder(keyPair).withNotBefore(notBefore)
+				.withNotAfter(notAfter).withSubjectName("CN=Test").withKeyUsage(KeyUsage.encipherOnly).build();
 
 		this.testedInstance.setEncipherOnlyFilter(false);
 
@@ -249,9 +240,8 @@ public class KeyUsageCertificateConstraintTest {
 		KeyPair keyPair = new PKIBuilder.KeyPairBuilder().build();
 		LocalDateTime notBefore = LocalDateTime.now();
 		LocalDateTime notAfter = notBefore.plusMonths(1);
-		KeyUsage keyUsage = new KeyUsage(KeyUsage.decipherOnly);
-		X509Certificate certificate = PKITestUtils.generateSelfSignedCertificate(keyPair, "CN=Test", notBefore,
-				notAfter, true, 0, null, keyUsage);
+		X509Certificate certificate = new PKIBuilder.CertificateBuilder(keyPair).withNotBefore(notBefore)
+				.withNotAfter(notAfter).withSubjectName("CN=Test").withKeyUsage(KeyUsage.decipherOnly).build();
 
 		this.testedInstance.setDecipherOnlyFilter(false);
 
@@ -268,9 +258,8 @@ public class KeyUsageCertificateConstraintTest {
 		KeyPair keyPair = new PKIBuilder.KeyPairBuilder().build();
 		LocalDateTime notBefore = LocalDateTime.now();
 		LocalDateTime notAfter = notBefore.plusMonths(1);
-		KeyUsage keyUsage = new KeyUsage(KeyUsage.decipherOnly);
-		X509Certificate certificate = PKITestUtils.generateSelfSignedCertificate(keyPair, "CN=Test", notBefore,
-				notAfter, true, 0, null, keyUsage);
+		X509Certificate certificate = new PKIBuilder.CertificateBuilder(keyPair).withNotBefore(notBefore)
+				.withNotAfter(notAfter).withSubjectName("CN=Test").withKeyUsage(KeyUsage.decipherOnly).build();
 
 		this.testedInstance.setCRLSigningFilter(true);
 

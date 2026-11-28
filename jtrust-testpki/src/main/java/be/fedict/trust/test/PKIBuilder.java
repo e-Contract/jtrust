@@ -19,6 +19,7 @@ package be.fedict.trust.test;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.math.BigInteger;
 import java.security.InvalidAlgorithmParameterException;
 import java.security.InvalidKeyException;
@@ -459,6 +460,16 @@ public class PKIBuilder {
 			X509Certificate certificate = (X509Certificate) certificateFactory
 					.generateCertificate(new ByteArrayInputStream(encodedCertificate));
 			return certificate;
+		}
+
+		public static X509Certificate loadCertificate(String resourceName) throws CertificateException, IOException {
+			try (InputStream inputStream = PKIBuilder.class.getResourceAsStream(resourceName)) {
+				if (null == inputStream) {
+					throw new IllegalArgumentException("unknown resource: " + resourceName);
+				}
+				CertificateFactory certificateFactory = CertificateFactory.getInstance("X.509");
+				return (X509Certificate) certificateFactory.generateCertificate(inputStream);
+			}
 		}
 	}
 

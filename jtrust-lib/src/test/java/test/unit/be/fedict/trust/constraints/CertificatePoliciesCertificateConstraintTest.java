@@ -1,7 +1,7 @@
 /*
  * Java Trust Project.
  * Copyright (C) 2009 FedICT.
- * Copyright (C) 2020-2023 e-Contract.be BV.
+ * Copyright (C) 2020-2026 e-Contract.be BV.
  *
  * This is free software; you can redistribute it and/or modify it
  * under the terms of the GNU Lesser General Public License version
@@ -32,7 +32,6 @@ import be.fedict.trust.constraints.CertificatePoliciesCertificateConstraint;
 import be.fedict.trust.linker.TrustLinkerResultException;
 import be.fedict.trust.linker.TrustLinkerResultReason;
 import be.fedict.trust.test.PKIBuilder;
-import be.fedict.trust.test.PKITestUtils;
 
 public class CertificatePoliciesCertificateConstraintTest {
 
@@ -49,8 +48,8 @@ public class CertificatePoliciesCertificateConstraintTest {
 		KeyPair keyPair = new PKIBuilder.KeyPairBuilder().build();
 		LocalDateTime notBefore = LocalDateTime.now();
 		LocalDateTime notAfter = notBefore.plusMonths(1);
-		X509Certificate certificate = PKITestUtils.generateSelfSignedCertificate(keyPair, "CN=Test", notBefore,
-				notAfter);
+		X509Certificate certificate = new PKIBuilder.CertificateBuilder(keyPair).withNotBefore(notBefore)
+				.withNotAfter(notAfter).withSubjectName("CN=Test").build();
 
 		// operate
 		TrustLinkerResultException result = Assertions.assertThrows(TrustLinkerResultException.class, () -> {
@@ -65,9 +64,8 @@ public class CertificatePoliciesCertificateConstraintTest {
 		KeyPair keyPair = new PKIBuilder.KeyPairBuilder().build();
 		LocalDateTime notBefore = LocalDateTime.now();
 		LocalDateTime notAfter = notBefore.plusMonths(1);
-		X509Certificate certificate = PKITestUtils.generateCertificate(keyPair.getPublic(), "CN=Test", notBefore,
-				notAfter, null, keyPair.getPrivate(), true, -1, null, null, null, "SHA1withRSA", false, true, true,
-				null, "1.5.6.7");
+		X509Certificate certificate = new PKIBuilder.CertificateBuilder(keyPair).withNotBefore(notBefore)
+				.withNotAfter(notAfter).withSubjectName("CN=Test").withCertificatePolicy("1.5.6.7").build();
 
 		this.testedInstance.addCertificatePolicy("1.2.3.4");
 
@@ -85,9 +83,8 @@ public class CertificatePoliciesCertificateConstraintTest {
 		KeyPair keyPair = new PKIBuilder.KeyPairBuilder().build();
 		LocalDateTime notBefore = LocalDateTime.now();
 		LocalDateTime notAfter = notBefore.plusMonths(1);
-		X509Certificate certificate = PKITestUtils.generateCertificate(keyPair.getPublic(), "CN=Test", notBefore,
-				notAfter, null, keyPair.getPrivate(), true, -1, null, null, null, "SHA1withRSA", false, true, true,
-				null, certificatePolicy);
+		X509Certificate certificate = new PKIBuilder.CertificateBuilder(keyPair).withNotBefore(notBefore)
+				.withNotAfter(notAfter).withSubjectName("CN=Test").withCertificatePolicy(certificatePolicy).build();
 
 		this.testedInstance.addCertificatePolicy(certificatePolicy);
 

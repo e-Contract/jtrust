@@ -81,7 +81,6 @@ import be.fedict.trust.test.Clock;
 import be.fedict.trust.test.FixedClock;
 import be.fedict.trust.test.OCSPRevocationService;
 import be.fedict.trust.test.PKIBuilder;
-import be.fedict.trust.test.PKITestUtils;
 import be.fedict.trust.test.TimeStampAuthority;
 import be.fedict.trust.test.World;
 
@@ -437,8 +436,9 @@ public class ScenarioTest {
 			KeyPair proxyKeyPair = new PKIBuilder.KeyPairBuilder().build();
 			LocalDateTime notBefore = LocalDateTime.now();
 			LocalDateTime notAfter = notBefore.plusMonths(1);
-			X509Certificate proxyCertificate = PKITestUtils.generateCertificate(proxyKeyPair.getPublic(), "CN=Proxy",
-					notBefore, notAfter, validCertificate, validKeyPair.getPrivate());
+			X509Certificate proxyCertificate = new PKIBuilder.CertificateBuilder(proxyKeyPair.getPublic(),
+					validKeyPair.getPrivate(), validCertificate).withSubjectName("CN=Proxy").withNotBefore(notBefore)
+					.withNotAfter(notAfter).build();
 			List<X509Certificate> proxyCertificationChain = Arrays
 					.asList(new X509Certificate[] { proxyCertificate, validCertificate, rootCert });
 

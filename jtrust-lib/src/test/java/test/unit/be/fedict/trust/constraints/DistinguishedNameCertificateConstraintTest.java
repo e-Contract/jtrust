@@ -1,7 +1,7 @@
 /*
  * Java Trust Project.
  * Copyright (C) 2009 FedICT.
- * Copyright (C) 2020-2023 e-Contract.be BV.
+ * Copyright (C) 2020-2026 e-Contract.be BV.
  *
  * This is free software; you can redistribute it and/or modify it
  * under the terms of the GNU Lesser General Public License version
@@ -32,7 +32,6 @@ import be.fedict.trust.constraints.DistinguishedNameCertificateConstraint;
 import be.fedict.trust.linker.TrustLinkerResultException;
 import be.fedict.trust.linker.TrustLinkerResultReason;
 import be.fedict.trust.test.PKIBuilder;
-import be.fedict.trust.test.PKITestUtils;
 
 public class DistinguishedNameCertificateConstraintTest {
 
@@ -51,8 +50,8 @@ public class DistinguishedNameCertificateConstraintTest {
 		KeyPair keyPair = new PKIBuilder.KeyPairBuilder().build();
 		LocalDateTime notBefore = LocalDateTime.now();
 		LocalDateTime notAfter = notBefore.plusMonths(1);
-		X509Certificate certificate = PKITestUtils.generateSelfSignedCertificate(keyPair, "CN=F00", notBefore,
-				notAfter);
+		X509Certificate certificate = new PKIBuilder.CertificateBuilder(keyPair).withSubjectName("CN=F00")
+				.withNotBefore(notBefore).withNotAfter(notAfter).build();
 
 		// operate
 		TrustLinkerResultException result = Assertions.assertThrows(TrustLinkerResultException.class, () -> {
@@ -67,8 +66,8 @@ public class DistinguishedNameCertificateConstraintTest {
 		KeyPair keyPair = new PKIBuilder.KeyPairBuilder().build();
 		LocalDateTime notBefore = LocalDateTime.now();
 		LocalDateTime notAfter = notBefore.plusMonths(1);
-		X509Certificate certificate = PKITestUtils.generateSelfSignedCertificate(keyPair, "CN=Test", notBefore,
-				notAfter);
+		X509Certificate certificate = new PKIBuilder.CertificateBuilder(keyPair).withSubjectName("CN=Test")
+				.withNotBefore(notBefore).withNotAfter(notAfter).build();
 
 		// operate
 		this.testedInstance.check(certificate);

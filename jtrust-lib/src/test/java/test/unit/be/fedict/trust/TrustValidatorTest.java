@@ -1,7 +1,7 @@
 /*
  * Java Trust Project.
  * Copyright (C) 2009 FedICT.
- * Copyright (C) 2014-2023 e-Contract.be BV.
+ * Copyright (C) 2014-2026 e-Contract.be BV.
  *
  * This is free software; you can redistribute it and/or modify it
  * under the terms of the GNU Lesser General Public License version
@@ -46,7 +46,6 @@ import be.fedict.trust.policy.AlgorithmPolicy;
 import be.fedict.trust.policy.DefaultAlgorithmPolicy;
 import be.fedict.trust.repository.CertificateRepository;
 import be.fedict.trust.test.PKIBuilder;
-import be.fedict.trust.test.PKITestUtils;
 
 public class TrustValidatorTest {
 
@@ -89,8 +88,8 @@ public class TrustValidatorTest {
 		KeyPair keyPair = new PKIBuilder.KeyPairBuilder().build();
 		LocalDateTime notBefore = LocalDateTime.now();
 		LocalDateTime notAfter = notBefore.plusMonths(1);
-		X509Certificate certificate = PKITestUtils.generateSelfSignedCertificate(keyPair, "CN=Test", notBefore,
-				notAfter);
+		X509Certificate certificate = new PKIBuilder.CertificateBuilder(keyPair).withNotBefore(notBefore)
+				.withNotAfter(notAfter).withSubjectName("CN=Test").build();
 
 		CertificateRepository mockCertificateRepository = EasyMock.createMock(CertificateRepository.class);
 		TrustValidator trustValidator = new TrustValidator(mockCertificateRepository);
@@ -111,8 +110,8 @@ public class TrustValidatorTest {
 		KeyPair keyPair = new PKIBuilder.KeyPairBuilder().build();
 		LocalDateTime notBefore = LocalDateTime.now();
 		LocalDateTime notAfter = notBefore.plusMonths(1);
-		X509Certificate certificate = PKITestUtils.generateSelfSignedCertificate(keyPair, "CN=Test", notBefore,
-				notAfter);
+		X509Certificate certificate = new PKIBuilder.CertificateBuilder(keyPair).withNotBefore(notBefore)
+				.withNotAfter(notAfter).withSubjectName("CN=Test").build();
 
 		CertificateRepository mockCertificateRepository = EasyMock.createMock(CertificateRepository.class);
 		TrustValidator trustValidator = new TrustValidator(mockCertificateRepository);
@@ -134,8 +133,8 @@ public class TrustValidatorTest {
 		KeyPair keyPair = new PKIBuilder.KeyPairBuilder().build();
 		LocalDateTime notBefore = LocalDateTime.now();
 		LocalDateTime notAfter = notBefore.plusMonths(1);
-		X509Certificate certificate = PKITestUtils.generateSelfSignedCertificate(keyPair, "CN=test", notBefore,
-				notAfter, true, -1, null, null, "SHA256WithRSA");
+		X509Certificate certificate = new PKIBuilder.CertificateBuilder(keyPair).withNotBefore(notBefore)
+				.withNotAfter(notAfter).withSubjectName("CN=Test").withSignatureAlgorithm("SHA256WithRSA").build();
 
 		CertificateRepository mockCertificateRepository = EasyMock.createMock(CertificateRepository.class);
 		TrustValidator trustValidator = new TrustValidator(mockCertificateRepository);
@@ -157,8 +156,8 @@ public class TrustValidatorTest {
 		KeyPair keyPair = new PKIBuilder.KeyPairBuilder().build();
 		LocalDateTime notBefore = LocalDateTime.now().plusMonths(2);
 		LocalDateTime notAfter = notBefore.plusMonths(1);
-		X509Certificate certificate = PKITestUtils.generateSelfSignedCertificate(keyPair, "CN=Test", notBefore,
-				notAfter);
+		X509Certificate certificate = new PKIBuilder.CertificateBuilder(keyPair).withNotBefore(notBefore)
+				.withNotAfter(notAfter).withSubjectName("CN=Test").build();
 
 		CertificateRepository mockCertificateRepository = EasyMock.createMock(CertificateRepository.class);
 		TrustValidator trustValidator = new TrustValidator(mockCertificateRepository);
@@ -182,8 +181,8 @@ public class TrustValidatorTest {
 		KeyPair keyPair = new PKIBuilder.KeyPairBuilder().build();
 		LocalDateTime notBefore = LocalDateTime.now().plusMonths(2);
 		LocalDateTime notAfter = notBefore.plusMonths(1);
-		X509Certificate certificate = PKITestUtils.generateSelfSignedCertificate(keyPair, "CN=Test", notBefore,
-				notAfter);
+		X509Certificate certificate = new PKIBuilder.CertificateBuilder(keyPair).withNotBefore(notBefore)
+				.withNotAfter(notAfter).withSubjectName("CN=Test").build();
 
 		CertificateRepository mockCertificateRepository = EasyMock.createMock(CertificateRepository.class);
 		TrustValidator trustValidator = new TrustValidator(mockCertificateRepository);
@@ -204,12 +203,12 @@ public class TrustValidatorTest {
 		KeyPair rootKeyPair = new PKIBuilder.KeyPairBuilder().build();
 		LocalDateTime notBefore = LocalDateTime.now();
 		LocalDateTime notAfter = notBefore.plusMonths(1);
-		X509Certificate rootCertificate = PKITestUtils.generateSelfSignedCertificate(rootKeyPair, "CN=TestRoot",
-				notBefore, notAfter);
+		X509Certificate rootCertificate = new PKIBuilder.CertificateBuilder(rootKeyPair).withNotBefore(notBefore)
+				.withNotAfter(notAfter).withSubjectName("CN=TestRoot").build();
 
 		KeyPair keyPair = new PKIBuilder.KeyPairBuilder().build();
-		X509Certificate certificate = PKITestUtils.generateCertificate(keyPair.getPublic(), "CN=Test", notBefore,
-				notAfter, rootCertificate, rootKeyPair.getPrivate());
+		X509Certificate certificate = new PKIBuilder.CertificateBuilder(keyPair.getPublic(), rootKeyPair.getPrivate(),
+				rootCertificate).withNotBefore(notBefore).withNotAfter(notAfter).withSubjectName("CN=Test").build();
 
 		CertificateRepository mockCertificateRepository = EasyMock.createMock(CertificateRepository.class);
 		TrustValidator trustValidator = new TrustValidator(mockCertificateRepository);
@@ -231,12 +230,12 @@ public class TrustValidatorTest {
 		KeyPair rootKeyPair = new PKIBuilder.KeyPairBuilder().build();
 		LocalDateTime notBefore = LocalDateTime.now();
 		LocalDateTime notAfter = notBefore.plusMonths(1);
-		X509Certificate rootCertificate = PKITestUtils.generateSelfSignedCertificate(rootKeyPair, "CN=TestRoot",
-				notBefore, notAfter);
+		X509Certificate rootCertificate = new PKIBuilder.CertificateBuilder(rootKeyPair).withNotBefore(notBefore)
+				.withNotAfter(notAfter).withSubjectName("CN=TestRoot").build();
 
 		KeyPair keyPair = new PKIBuilder.KeyPairBuilder().build();
-		X509Certificate certificate = PKITestUtils.generateCertificate(keyPair.getPublic(), "CN=TestRoot", notBefore,
-				notAfter, rootCertificate, rootKeyPair.getPrivate());
+		X509Certificate certificate = new PKIBuilder.CertificateBuilder(keyPair.getPublic(), rootKeyPair.getPrivate(),
+				rootCertificate).withNotBefore(notBefore).withNotAfter(notAfter).withSubjectName("CN=TestRoot").build();
 
 		CertificateRepository mockCertificateRepository = EasyMock.createMock(CertificateRepository.class);
 		TrustValidator trustValidator = new TrustValidator(mockCertificateRepository);
@@ -258,12 +257,12 @@ public class TrustValidatorTest {
 		KeyPair rootKeyPair = new PKIBuilder.KeyPairBuilder().build();
 		LocalDateTime notBefore = LocalDateTime.now();
 		LocalDateTime notAfter = notBefore.plusMonths(1);
-		X509Certificate rootCertificate = PKITestUtils.generateSelfSignedCertificate(rootKeyPair, "CN=TestRoot",
-				notBefore, notAfter);
+		X509Certificate rootCertificate = new PKIBuilder.CertificateBuilder(rootKeyPair).withNotBefore(notBefore)
+				.withNotAfter(notAfter).withSubjectName("CN=TestRoot").build();
 
 		KeyPair keyPair = new PKIBuilder.KeyPairBuilder().build();
-		X509Certificate certificate = PKITestUtils.generateCertificate(keyPair.getPublic(), "CN=Test", notBefore,
-				notAfter, rootCertificate, rootKeyPair.getPrivate());
+		X509Certificate certificate = new PKIBuilder.CertificateBuilder(keyPair.getPublic(), rootKeyPair.getPrivate(),
+				rootCertificate).withNotBefore(notBefore).withNotAfter(notAfter).withSubjectName("CN=Test").build();
 
 		CertificateRepository mockCertificateRepository = EasyMock.createMock(CertificateRepository.class);
 		TrustValidator trustValidator = new TrustValidator(mockCertificateRepository);
@@ -288,12 +287,12 @@ public class TrustValidatorTest {
 		KeyPair rootKeyPair = new PKIBuilder.KeyPairBuilder().build();
 		LocalDateTime notBefore = LocalDateTime.now();
 		LocalDateTime notAfter = notBefore.plusMonths(1);
-		X509Certificate rootCertificate = PKITestUtils.generateSelfSignedCertificate(rootKeyPair, "CN=TestRoot",
-				notBefore, notAfter);
+		X509Certificate rootCertificate = new PKIBuilder.CertificateBuilder(rootKeyPair).withNotBefore(notBefore)
+				.withNotAfter(notAfter).withSubjectName("CN=TestRoot").build();
 
 		KeyPair keyPair = new PKIBuilder.KeyPairBuilder().build();
-		X509Certificate certificate = PKITestUtils.generateCertificate(keyPair.getPublic(), "CN=Test", notBefore,
-				notAfter, rootCertificate, rootKeyPair.getPrivate());
+		X509Certificate certificate = new PKIBuilder.CertificateBuilder(keyPair.getPublic(), rootKeyPair.getPrivate(),
+				rootCertificate).withNotBefore(notBefore).withNotAfter(notAfter).withSubjectName("CN=Test").build();
 
 		CertificateRepository mockCertificateRepository = EasyMock.createMock(CertificateRepository.class);
 		TrustValidator trustValidator = new TrustValidator(mockCertificateRepository);
@@ -327,12 +326,12 @@ public class TrustValidatorTest {
 		KeyPair rootKeyPair = new PKIBuilder.KeyPairBuilder().build();
 		LocalDateTime notBefore = LocalDateTime.now();
 		LocalDateTime notAfter = notBefore.plusMonths(1);
-		X509Certificate rootCertificate = PKITestUtils.generateSelfSignedCertificate(rootKeyPair, "CN=TestRoot",
-				notBefore, notAfter);
+		X509Certificate rootCertificate = new PKIBuilder.CertificateBuilder(rootKeyPair).withNotBefore(notBefore)
+				.withNotAfter(notAfter).withSubjectName("CN=TestRoot").build();
 
 		KeyPair keyPair = new PKIBuilder.KeyPairBuilder().build();
-		X509Certificate certificate = PKITestUtils.generateCertificate(keyPair.getPublic(), "CN=Test", notBefore,
-				notAfter, rootCertificate, rootKeyPair.getPrivate());
+		X509Certificate certificate = new PKIBuilder.CertificateBuilder(keyPair.getPublic(), rootKeyPair.getPrivate(),
+				rootCertificate).withNotBefore(notBefore).withNotAfter(notAfter).withSubjectName("CN=Test").build();
 
 		CertificateRepository mockCertificateRepository = EasyMock.createMock(CertificateRepository.class);
 		TrustValidator trustValidator = new TrustValidator(mockCertificateRepository);
@@ -363,12 +362,13 @@ public class TrustValidatorTest {
 		KeyPair rootKeyPair = new PKIBuilder.KeyPairBuilder().build();
 		LocalDateTime notBefore = LocalDateTime.now();
 		LocalDateTime notAfter = notBefore.plusMonths(1);
-		X509Certificate rootCertificate = PKITestUtils.generateSelfSignedCertificate(rootKeyPair, "CN=TestRoot",
-				notBefore, notAfter);
+		X509Certificate rootCertificate = new PKIBuilder.CertificateBuilder(rootKeyPair).withNotBefore(notBefore)
+				.withNotAfter(notAfter).withSubjectName("CN=TestRoot").build();
 
 		KeyPair keyPair = new PKIBuilder.KeyPairBuilder().build();
-		X509Certificate certificate = PKITestUtils.generateCertificate(keyPair.getPublic(), "CN=Test", notBefore,
-				notAfter, rootCertificate, rootKeyPair.getPrivate(), true, -1, null, null, null, "MD5withRSA");
+		X509Certificate certificate = new PKIBuilder.CertificateBuilder(keyPair.getPublic(), rootKeyPair.getPrivate(),
+				rootCertificate).withNotBefore(notBefore).withNotAfter(notAfter).withSubjectName("CN=Test")
+				.withSignatureAlgorithm("MD5withRSA").build();
 
 		CertificateRepository mockCertificateRepository = EasyMock.createMock(CertificateRepository.class);
 		TrustValidator trustValidator = new TrustValidator(mockCertificateRepository);
@@ -399,12 +399,13 @@ public class TrustValidatorTest {
 		KeyPair rootKeyPair = new PKIBuilder.KeyPairBuilder().build();
 		LocalDateTime notBefore = LocalDateTime.now();
 		LocalDateTime notAfter = notBefore.plusMonths(1);
-		X509Certificate rootCertificate = PKITestUtils.generateSelfSignedCertificate(rootKeyPair, "CN=TestRoot",
-				notBefore, notAfter);
+		X509Certificate rootCertificate = new PKIBuilder.CertificateBuilder(rootKeyPair).withNotBefore(notBefore)
+				.withNotAfter(notAfter).withSubjectName("CN=TestRoot").build();
 
 		KeyPair keyPair = new PKIBuilder.KeyPairBuilder().build();
-		X509Certificate certificate = PKITestUtils.generateCertificate(keyPair.getPublic(), "CN=Test", notBefore,
-				notAfter, rootCertificate, rootKeyPair.getPrivate(), true, -1, null, null, null, "MD5withRSA");
+		X509Certificate certificate = new PKIBuilder.CertificateBuilder(keyPair.getPublic(), rootKeyPair.getPrivate(),
+				rootCertificate).withNotBefore(notBefore).withNotAfter(notAfter).withSubjectName("CN=Test")
+				.withSignatureAlgorithm("MD5withRSA").build();
 
 		CertificateRepository mockCertificateRepository = EasyMock.createMock(CertificateRepository.class);
 		TrustValidator trustValidator = new TrustValidator(mockCertificateRepository);
@@ -441,12 +442,12 @@ public class TrustValidatorTest {
 		KeyPair rootKeyPair = new PKIBuilder.KeyPairBuilder().build();
 		LocalDateTime notBefore = LocalDateTime.now();
 		LocalDateTime notAfter = notBefore.plusMonths(1);
-		X509Certificate rootCertificate = PKITestUtils.generateSelfSignedCertificate(rootKeyPair, "CN=TestRoot",
-				notBefore, notAfter);
+		X509Certificate rootCertificate = new PKIBuilder.CertificateBuilder(rootKeyPair).withNotBefore(notBefore)
+				.withNotAfter(notAfter).withSubjectName("CN=TestRoot").build();
 
 		KeyPair keyPair = new PKIBuilder.KeyPairBuilder().build();
-		X509Certificate certificate = PKITestUtils.generateCertificate(keyPair.getPublic(), "CN=Test", notBefore,
-				notAfter, rootCertificate, rootKeyPair.getPrivate());
+		X509Certificate certificate = new PKIBuilder.CertificateBuilder(keyPair.getPublic(), rootKeyPair.getPrivate(),
+				rootCertificate).withNotBefore(notBefore).withNotAfter(notAfter).withSubjectName("CN=Test").build();
 
 		CertificateRepository mockCertificateRepository = EasyMock.createMock(CertificateRepository.class);
 		TrustValidator trustValidator = new TrustValidator(mockCertificateRepository);
@@ -481,12 +482,12 @@ public class TrustValidatorTest {
 		KeyPair rootKeyPair = new PKIBuilder.KeyPairBuilder().build();
 		LocalDateTime notBefore = LocalDateTime.now();
 		LocalDateTime notAfter = notBefore.plusMonths(1);
-		X509Certificate rootCertificate = PKITestUtils.generateSelfSignedCertificate(rootKeyPair, "CN=TestRoot",
-				notBefore, notAfter);
+		X509Certificate rootCertificate = new PKIBuilder.CertificateBuilder(rootKeyPair).withNotBefore(notBefore)
+				.withNotAfter(notAfter).withSubjectName("CN=TestRoot").build();
 
 		KeyPair keyPair = new PKIBuilder.KeyPairBuilder().build();
-		X509Certificate certificate = PKITestUtils.generateCertificate(keyPair.getPublic(), "CN=Test", notBefore,
-				notAfter, rootCertificate, rootKeyPair.getPrivate());
+		X509Certificate certificate = new PKIBuilder.CertificateBuilder(keyPair.getPublic(), rootKeyPair.getPrivate(),
+				rootCertificate).withNotBefore(notBefore).withNotAfter(notAfter).withSubjectName("CN=Test").build();
 
 		CertificateRepository mockCertificateRepository = EasyMock.createMock(CertificateRepository.class);
 		TrustValidator trustValidator = new TrustValidator(mockCertificateRepository);
@@ -525,16 +526,17 @@ public class TrustValidatorTest {
 		KeyPair rootKeyPair = new PKIBuilder.KeyPairBuilder().build();
 		LocalDateTime notBefore = LocalDateTime.now();
 		LocalDateTime notAfter = notBefore.plusMonths(1);
-		X509Certificate rootCertificate = PKITestUtils.generateSelfSignedCertificate(rootKeyPair, "CN=TestRoot",
-				notBefore, notAfter);
+		X509Certificate rootCertificate = new PKIBuilder.CertificateBuilder(rootKeyPair).withNotBefore(notBefore)
+				.withNotAfter(notAfter).withSubjectName("CN=TestRoot").build();
 
 		KeyPair interKeyPair = new PKIBuilder.KeyPairBuilder().build();
-		X509Certificate interCertificate = PKITestUtils.generateCertificate(interKeyPair.getPublic(), "CN=Inter",
-				notBefore, notAfter, rootCertificate, rootKeyPair.getPrivate());
+		X509Certificate interCertificate = new PKIBuilder.CertificateBuilder(interKeyPair.getPublic(),
+				rootKeyPair.getPrivate(), rootCertificate).withNotBefore(notBefore).withNotAfter(notAfter)
+				.withSubjectName("CN=Inter").build();
 
 		KeyPair keyPair = new PKIBuilder.KeyPairBuilder().build();
-		X509Certificate certificate = PKITestUtils.generateCertificate(keyPair.getPublic(), "CN=Test", notBefore,
-				notAfter, interCertificate, interKeyPair.getPrivate());
+		X509Certificate certificate = new PKIBuilder.CertificateBuilder(keyPair.getPublic(), interKeyPair.getPrivate(),
+				interCertificate).withNotBefore(notBefore).withNotAfter(notAfter).withSubjectName("CN=Test").build();
 
 		CertificateRepository mockCertificateRepository = EasyMock.createMock(CertificateRepository.class);
 		TrustValidator trustValidator = new TrustValidator(mockCertificateRepository);
@@ -569,12 +571,12 @@ public class TrustValidatorTest {
 		KeyPair rootKeyPair = new PKIBuilder.KeyPairBuilder().build();
 		LocalDateTime notBefore = LocalDateTime.now();
 		LocalDateTime notAfter = notBefore.plusMonths(1);
-		X509Certificate rootCertificate = PKITestUtils.generateSelfSignedCertificate(rootKeyPair, "CN=TestRoot",
-				notBefore, notAfter);
+		X509Certificate rootCertificate = new PKIBuilder.CertificateBuilder(rootKeyPair).withNotBefore(notBefore)
+				.withNotAfter(notAfter).withSubjectName("CN=TestRoot").build();
 
 		KeyPair keyPair = new PKIBuilder.KeyPairBuilder().build();
-		X509Certificate certificate = PKITestUtils.generateCertificate(keyPair.getPublic(), "CN=Test", notBefore,
-				notAfter, rootCertificate, rootKeyPair.getPrivate());
+		X509Certificate certificate = new PKIBuilder.CertificateBuilder(keyPair.getPublic(), rootKeyPair.getPrivate(),
+				rootCertificate).withNotBefore(notBefore).withNotAfter(notAfter).withSubjectName("CN=Test").build();
 
 		CertificateRepository mockCertificateRepository = EasyMock.createMock(CertificateRepository.class);
 		TrustValidator trustValidator = new TrustValidator(mockCertificateRepository);
@@ -607,12 +609,12 @@ public class TrustValidatorTest {
 		KeyPair rootKeyPair = new PKIBuilder.KeyPairBuilder().build();
 		LocalDateTime notBefore = LocalDateTime.now();
 		LocalDateTime notAfter = notBefore.plusMonths(1);
-		X509Certificate rootCertificate = PKITestUtils.generateSelfSignedCertificate(rootKeyPair, "CN=TestRoot",
-				notBefore, notAfter);
+		X509Certificate rootCertificate = new PKIBuilder.CertificateBuilder(rootKeyPair).withNotBefore(notBefore)
+				.withNotAfter(notAfter).withSubjectName("CN=TestRoot").build();
 
 		KeyPair keyPair = new PKIBuilder.KeyPairBuilder().build();
-		X509Certificate certificate = PKITestUtils.generateCertificate(keyPair.getPublic(), "CN=Test", notBefore,
-				notAfter, rootCertificate, rootKeyPair.getPrivate());
+		X509Certificate certificate = new PKIBuilder.CertificateBuilder(keyPair.getPublic(), rootKeyPair.getPrivate(),
+				rootCertificate).withNotBefore(notBefore).withNotAfter(notAfter).withSubjectName("CN=Test").build();
 
 		CertificateRepository mockCertificateRepository = EasyMock.createMock(CertificateRepository.class);
 		TrustValidator trustValidator = new TrustValidator(mockCertificateRepository);
@@ -647,12 +649,12 @@ public class TrustValidatorTest {
 		KeyPair rootKeyPair = new PKIBuilder.KeyPairBuilder().build();
 		LocalDateTime notBefore = LocalDateTime.now();
 		LocalDateTime notAfter = notBefore.plusMonths(1);
-		X509Certificate rootCertificate = PKITestUtils.generateSelfSignedCertificate(rootKeyPair, "CN=TestRoot",
-				notBefore, notAfter);
+		X509Certificate rootCertificate = new PKIBuilder.CertificateBuilder(rootKeyPair).withNotBefore(notBefore)
+				.withNotAfter(notAfter).withSubjectName("CN=TestRoot").build();
 
 		KeyPair keyPair = new PKIBuilder.KeyPairBuilder().build();
-		X509Certificate certificate = PKITestUtils.generateCertificate(keyPair.getPublic(), "CN=Test", notBefore,
-				notAfter, rootCertificate, rootKeyPair.getPrivate());
+		X509Certificate certificate = new PKIBuilder.CertificateBuilder(keyPair.getPublic(), rootKeyPair.getPrivate(),
+				rootCertificate).withNotBefore(notBefore).withNotAfter(notAfter).withSubjectName("CN=Test").build();
 
 		CertificateRepository mockCertificateRepository = EasyMock.createMock(CertificateRepository.class);
 		TrustValidator trustValidator = new TrustValidator(mockCertificateRepository);
@@ -685,12 +687,12 @@ public class TrustValidatorTest {
 		KeyPair rootKeyPair = new PKIBuilder.KeyPairBuilder().build();
 		LocalDateTime notBefore = LocalDateTime.now();
 		LocalDateTime notAfter = notBefore.plusMonths(1);
-		X509Certificate rootCertificate = PKITestUtils.generateSelfSignedCertificate(rootKeyPair, "CN=TestRoot",
-				notBefore, notAfter);
+		X509Certificate rootCertificate = new PKIBuilder.CertificateBuilder(rootKeyPair).withNotBefore(notBefore)
+				.withNotAfter(notAfter).withSubjectName("CN=TestRoot").build();
 
 		KeyPair keyPair = new PKIBuilder.KeyPairBuilder().build();
-		X509Certificate certificate = PKITestUtils.generateCertificate(keyPair.getPublic(), "CN=Test", notBefore,
-				notAfter, rootCertificate, rootKeyPair.getPrivate());
+		X509Certificate certificate = new PKIBuilder.CertificateBuilder(keyPair.getPublic(), rootKeyPair.getPrivate(),
+				rootCertificate).withNotBefore(notBefore).withNotAfter(notAfter).withSubjectName("CN=Test").build();
 
 		CertificateRepository mockCertificateRepository = EasyMock.createMock(CertificateRepository.class);
 		TrustValidator trustValidator = new TrustValidator(mockCertificateRepository);

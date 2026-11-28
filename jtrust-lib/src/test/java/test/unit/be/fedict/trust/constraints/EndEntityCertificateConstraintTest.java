@@ -1,7 +1,7 @@
 /*
  * Java Trust Project.
  * Copyright (C) 2009 FedICT.
- * Copyright (C) 2020-2023 e-Contract.be BV.
+ * Copyright (C) 2020-2026 e-Contract.be BV.
  *
  * This is free software; you can redistribute it and/or modify it
  * under the terms of the GNU Lesser General Public License version
@@ -32,7 +32,6 @@ import be.fedict.trust.constraints.EndEntityCertificateConstraint;
 import be.fedict.trust.linker.TrustLinkerResultException;
 import be.fedict.trust.linker.TrustLinkerResultReason;
 import be.fedict.trust.test.PKIBuilder;
-import be.fedict.trust.test.PKITestUtils;
 
 public class EndEntityCertificateConstraintTest {
 
@@ -50,12 +49,12 @@ public class EndEntityCertificateConstraintTest {
 		LocalDateTime notAfter = notBefore.plusMonths(1);
 
 		KeyPair rootKeyPair = new PKIBuilder.KeyPairBuilder().build();
-		X509Certificate rootCertificate = PKITestUtils.generateSelfSignedCertificate(rootKeyPair, "CN=TestRoot",
-				notBefore, notAfter);
+		X509Certificate rootCertificate = new PKIBuilder.CertificateBuilder(rootKeyPair).withSubjectName("CN=TestRoot")
+				.withNotBefore(notBefore).withNotAfter(notAfter).build();
 
 		KeyPair keyPair = new PKIBuilder.KeyPairBuilder().build();
-		X509Certificate certificate = PKITestUtils.generateCertificate(keyPair.getPublic(), "CN=Test", notBefore,
-				notAfter, rootCertificate, rootKeyPair.getPrivate(), false, 0, null, null);
+		X509Certificate certificate = new PKIBuilder.CertificateBuilder(keyPair.getPublic(), rootKeyPair.getPrivate(),
+				rootCertificate).withSubjectName("CN=Test").withNotBefore(notBefore).withNotAfter(notAfter).build();
 
 		// operate
 		TrustLinkerResultException result = Assertions.assertThrows(TrustLinkerResultException.class, () -> {
@@ -71,16 +70,16 @@ public class EndEntityCertificateConstraintTest {
 		LocalDateTime notAfter = notBefore.plusMonths(1);
 
 		KeyPair rootKeyPair = new PKIBuilder.KeyPairBuilder().build();
-		X509Certificate rootCertificate = PKITestUtils.generateSelfSignedCertificate(rootKeyPair, "CN=TestRoot",
-				notBefore, notAfter);
+		X509Certificate rootCertificate = new PKIBuilder.CertificateBuilder(rootKeyPair).withSubjectName("CN=TestRoot")
+				.withNotBefore(notBefore).withNotAfter(notAfter).build();
 
 		KeyPair keyPair = new PKIBuilder.KeyPairBuilder().build();
-		X509Certificate certificate = PKITestUtils.generateCertificate(keyPair.getPublic(), "CN=Test", notBefore,
-				notAfter, rootCertificate, rootKeyPair.getPrivate(), false, 0, null, null);
+		X509Certificate certificate = new PKIBuilder.CertificateBuilder(keyPair.getPublic(), rootKeyPair.getPrivate(),
+				rootCertificate).withSubjectName("CN=Test").withNotBefore(notBefore).withNotAfter(notAfter).build();
 
 		KeyPair endKeyPair = new PKIBuilder.KeyPairBuilder().build();
-		X509Certificate endCertificate = PKITestUtils.generateCertificate(endKeyPair.getPublic(), "CN=TestEnd",
-				notBefore, notAfter, certificate, keyPair.getPrivate(), false, 0, null, null);
+		X509Certificate endCertificate = new PKIBuilder.CertificateBuilder(endKeyPair.getPublic(), keyPair.getPrivate(),
+				certificate).withSubjectName("CN=TestEnd").withNotBefore(notBefore).withNotAfter(notAfter).build();
 
 		this.testedInstance.addEndEntity(endCertificate);
 
@@ -98,12 +97,12 @@ public class EndEntityCertificateConstraintTest {
 		LocalDateTime notAfter = notBefore.plusMonths(1);
 
 		KeyPair rootKeyPair = new PKIBuilder.KeyPairBuilder().build();
-		X509Certificate rootCertificate = PKITestUtils.generateSelfSignedCertificate(rootKeyPair, "CN=TestRoot",
-				notBefore, notAfter);
+		X509Certificate rootCertificate = new PKIBuilder.CertificateBuilder(rootKeyPair).withSubjectName("CN=TestRoot")
+				.withNotBefore(notBefore).withNotAfter(notAfter).build();
 
 		KeyPair keyPair = new PKIBuilder.KeyPairBuilder().build();
-		X509Certificate certificate = PKITestUtils.generateCertificate(keyPair.getPublic(), "CN=Test", notBefore,
-				notAfter, rootCertificate, rootKeyPair.getPrivate(), false, 0, null, null);
+		X509Certificate certificate = new PKIBuilder.CertificateBuilder(keyPair.getPublic(), rootKeyPair.getPrivate(),
+				rootCertificate).withSubjectName("CN=Test").withNotBefore(notBefore).withNotAfter(notAfter).build();
 
 		this.testedInstance.addEndEntity(certificate);
 

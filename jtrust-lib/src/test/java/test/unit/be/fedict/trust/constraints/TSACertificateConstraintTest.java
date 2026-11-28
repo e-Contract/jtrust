@@ -1,7 +1,7 @@
 /*
  * Java Trust Project.
  * Copyright (C) 2009 FedICT.
- * Copyright (C) 2020-2023 e-Contract.be BV.
+ * Copyright (C) 2020-2026 e-Contract.be BV.
  *
  * This is free software; you can redistribute it and/or modify it
  * under the terms of the GNU Lesser General Public License version
@@ -32,7 +32,6 @@ import be.fedict.trust.constraints.TSACertificateConstraint;
 import be.fedict.trust.linker.TrustLinkerResultException;
 import be.fedict.trust.linker.TrustLinkerResultReason;
 import be.fedict.trust.test.PKIBuilder;
-import be.fedict.trust.test.PKITestUtils;
 
 public class TSACertificateConstraintTest {
 
@@ -49,8 +48,8 @@ public class TSACertificateConstraintTest {
 		KeyPair keyPair = new PKIBuilder.KeyPairBuilder().build();
 		LocalDateTime notBefore = LocalDateTime.now();
 		LocalDateTime notAfter = notBefore.plusMonths(1);
-		X509Certificate certificate = PKITestUtils.generateCertificate(keyPair.getPublic(), "CN=TestTSA", notBefore,
-				notAfter, null, keyPair.getPrivate(), true, -1, null, null, null, "SHA1withRSA", true);
+		X509Certificate certificate = new PKIBuilder.CertificateBuilder(keyPair).withNotBefore(notBefore)
+				.withNotAfter(notAfter).withSubjectName("CN=TestTSA").withTimeStamping().build();
 
 		// operate
 		this.testedInstance.check(certificate);
@@ -62,8 +61,8 @@ public class TSACertificateConstraintTest {
 		KeyPair keyPair = new PKIBuilder.KeyPairBuilder().build();
 		LocalDateTime notBefore = LocalDateTime.now();
 		LocalDateTime notAfter = notBefore.plusMonths(1);
-		X509Certificate certificate = PKITestUtils.generateCertificate(keyPair.getPublic(), "CN=TestTSA", notBefore,
-				notAfter, null, keyPair.getPrivate(), true, -1, null, null, null, "SHA1withRSA", false);
+		X509Certificate certificate = new PKIBuilder.CertificateBuilder(keyPair).withNotBefore(notBefore)
+				.withNotAfter(notAfter).withSubjectName("CN=TestTSA").build();
 
 		// operate
 		TrustLinkerResultException result = Assertions.assertThrows(TrustLinkerResultException.class, () -> {

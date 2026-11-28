@@ -1,7 +1,7 @@
 /*
  * Java Trust Project.
  * Copyright (C) 2009 FedICT.
- * Copyright (C) 2017-2023 e-Contract.be BV.
+ * Copyright (C) 2017-2026 e-Contract.be BV.
  *
  * This is free software; you can redistribute it and/or modify it
  * under the terms of the GNU Lesser General Public License version
@@ -20,9 +20,7 @@ package test.unit.be.fedict.trust.constraints;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import java.io.InputStream;
 import java.security.KeyPair;
-import java.security.cert.CertificateFactory;
 import java.security.cert.X509Certificate;
 import java.time.LocalDateTime;
 
@@ -35,7 +33,6 @@ import be.fedict.trust.constraints.QCStatementsCertificateConstraint;
 import be.fedict.trust.linker.TrustLinkerResultException;
 import be.fedict.trust.linker.TrustLinkerResultReason;
 import be.fedict.trust.test.PKIBuilder;
-import be.fedict.trust.test.PKITestUtils;
 
 public class QCStatementsCertificateConstraintTest {
 
@@ -50,8 +47,8 @@ public class QCStatementsCertificateConstraintTest {
 		KeyPair keyPair = new PKIBuilder.KeyPairBuilder().build();
 		LocalDateTime notBefore = LocalDateTime.now();
 		LocalDateTime notAfter = notBefore.plusMonths(1);
-		X509Certificate certificate = PKITestUtils.generateSelfSignedCertificate(keyPair, "CN=Test", notBefore,
-				notAfter);
+		X509Certificate certificate = new PKIBuilder.CertificateBuilder(keyPair).withNotBefore(notBefore)
+				.withNotAfter(notAfter).withSubjectName("CN=Test").build();
 
 		// operate
 		TrustLinkerResultException result = Assertions.assertThrows(TrustLinkerResultException.class, () -> {
@@ -69,9 +66,8 @@ public class QCStatementsCertificateConstraintTest {
 		KeyPair keyPair = new PKIBuilder.KeyPairBuilder().build();
 		LocalDateTime notBefore = LocalDateTime.now();
 		LocalDateTime notAfter = notBefore.plusMonths(1);
-		X509Certificate certificate = PKITestUtils.generateCertificate(keyPair.getPublic(), "CN=Test", notBefore,
-				notAfter, null, keyPair.getPrivate(), true, -1, null, null, null, "SHA1withRSA", false, false, false,
-				null, null, Boolean.TRUE);
+		X509Certificate certificate = new PKIBuilder.CertificateBuilder(keyPair).withNotBefore(notBefore)
+				.withNotAfter(notAfter).withSubjectName("CN=Test").withQCCompliance().build();
 
 		// operate
 		testedInstance.check(certificate);
@@ -86,9 +82,8 @@ public class QCStatementsCertificateConstraintTest {
 		KeyPair keyPair = new PKIBuilder.KeyPairBuilder().build();
 		LocalDateTime notBefore = LocalDateTime.now();
 		LocalDateTime notAfter = notBefore.plusMonths(1);
-		X509Certificate certificate = PKITestUtils.generateCertificate(keyPair.getPublic(), "CN=Test", notBefore,
-				notAfter, null, keyPair.getPrivate(), true, -1, null, null, null, "SHA1withRSA", false, false, false,
-				null, null, Boolean.FALSE);
+		X509Certificate certificate = new PKIBuilder.CertificateBuilder(keyPair).withNotBefore(notBefore)
+				.withNotAfter(notAfter).withSubjectName("CN=Test").withQCRetentionPeriod().build();
 
 		// operate
 		TrustLinkerResultException result = Assertions.assertThrows(TrustLinkerResultException.class, () -> {
@@ -106,9 +101,8 @@ public class QCStatementsCertificateConstraintTest {
 		KeyPair keyPair = new PKIBuilder.KeyPairBuilder().build();
 		LocalDateTime notBefore = LocalDateTime.now();
 		LocalDateTime notAfter = notBefore.plusMonths(1);
-		X509Certificate certificate = PKITestUtils.generateCertificate(keyPair.getPublic(), "CN=Test", notBefore,
-				notAfter, null, keyPair.getPrivate(), true, -1, null, null, null, "SHA1withRSA", false, false, false,
-				null, null, Boolean.TRUE);
+		X509Certificate certificate = new PKIBuilder.CertificateBuilder(keyPair).withNotBefore(notBefore)
+				.withNotAfter(notAfter).withSubjectName("CN=Test").withQCCompliance().build();
 
 		// operate
 		testedInstance.check(certificate);
@@ -124,9 +118,8 @@ public class QCStatementsCertificateConstraintTest {
 		KeyPair keyPair = new PKIBuilder.KeyPairBuilder().build();
 		LocalDateTime notBefore = LocalDateTime.now();
 		LocalDateTime notAfter = notBefore.plusMonths(1);
-		X509Certificate certificate = PKITestUtils.generateCertificate(keyPair.getPublic(), "CN=Test", notBefore,
-				notAfter, null, keyPair.getPrivate(), true, -1, null, null, null, "SHA1withRSA", false, false, false,
-				null, null, Boolean.TRUE, false, true);
+		X509Certificate certificate = new PKIBuilder.CertificateBuilder(keyPair).withNotBefore(notBefore)
+				.withNotAfter(notAfter).withSubjectName("CN=Test").withQCCompliance().withQCSSCD().build();
 
 		// operate
 		testedInstance.check(certificate);
@@ -134,10 +127,7 @@ public class QCStatementsCertificateConstraintTest {
 
 	@Test
 	public void testQcSSCD() throws Exception {
-		InputStream certInputStream = QCStatementsCertificateConstraintTest.class
-				.getResourceAsStream("/qcstatements.der");
-		CertificateFactory certificateFactory = CertificateFactory.getInstance("X.509");
-		X509Certificate certificate = (X509Certificate) certificateFactory.generateCertificate(certInputStream);
+		X509Certificate certificate = PKIBuilder.CertificateBuilder.loadCertificate("/qcstatements.der");
 		LOGGER.debug("certificate: {}", certificate);
 
 		QCStatementsCertificateConstraint testedInstance = new QCStatementsCertificateConstraint(true, true);

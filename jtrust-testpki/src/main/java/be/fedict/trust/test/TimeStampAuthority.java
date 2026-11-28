@@ -161,9 +161,9 @@ public class TimeStampAuthority implements EndpointProvider, FailableEndpoint {
 		}
 
 		if ("RSA".equals(this.keyAlgorithm)) {
-			this.keyPair = PKITestUtils.generateKeyPair();
+			this.keyPair = new PKIBuilder.KeyPairBuilder().build();
 		} else {
-			this.keyPair = PKITestUtils.generateKeyPair("EC");
+			this.keyPair = new PKIBuilder.KeyPairBuilder().withKeyAlgorithm("EC").build();
 		}
 
 		CertificationAuthority issuer = this.certificationAuthority;
